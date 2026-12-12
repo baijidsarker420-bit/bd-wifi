@@ -412,6 +412,7 @@
             <span data-en="Message on WhatsApp">WhatsApp-এ মেসেজ করুন</span>
           </a>
           <a class="btn btn-blue" href="#voucher" data-en="Voucher cards">ভাউচার কার্ড</a>
+          <a class="btn btn-teal" href="login.html" data-en="Hotspot login">হটস্পট লগইন</a>
         </div>
       </div>
 
@@ -518,6 +519,7 @@
             <button class="btn btn-teal" type="button" id="vGenBtn" data-en="Generate cards">কার্ড বানান</button>
             <button class="btn btn-blue" type="button" id="vPrintBtn" data-en="Print">ছাপান (Print)</button>
             <button class="btn btn-outline" type="button" id="vCopyBtn" data-en="Copy list">তালিকা কপি করুন</button>
+            <a class="btn btn-teal" href="login.html" data-en="View login page">লগইন পেজ দেখুন</a>
           </div>
           <div class="voucher-empty no-print" id="vEmpty" data-en="No cards yet — choose a package and quantity, then press “Generate cards”.">এখনো কোনো কার্ড বানানো হয়নি — প্যাকেজ ও সংখ্যা বেছে “কার্ড বানান” বাটনে চাপুন।</div>
           <div class="voucher-sheet" id="vSheet" hidden>
@@ -749,10 +751,10 @@
         // Hotspot voucher card generator
         (function () {
           var PACKAGES = {
-            "1h":  { bn: "১ ঘণ্টা · নমুনা ১০ টাকা",  en: "1 hour · sample ৳10" },
-            "1d":  { bn: "১ দিন · নমুনা ৩০ টাকা",   en: "1 day · sample ৳30" },
-            "7d":  { bn: "৭ দিন · নমুনা ১৫০ টাকা",  en: "7 days · sample ৳150" },
-            "30d": { bn: "৩০ দিন · নমুনা ৫০০ টাকা", en: "30 days · sample ৳500" }
+            "1h":  { bn: "১ ঘণ্টা · নমুনা ১০ টাকা",  en: "1 hour · sample ৳10", price: 10 },
+            "1d":  { bn: "১ দিন · নমুনা ৩০ টাকা",   en: "1 day · sample ৳30", price: 30 },
+            "7d":  { bn: "৭ দিন · নমুনা ১৫০ টাকা",  en: "7 days · sample ৳150", price: 150 },
+            "30d": { bn: "৩০ দিন · নমুনা ৫০০ টাকা", en: "30 days · sample ৳500", price: 500 }
           };
           var CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
           var batch = null; // { pkg: "1d", cards: [{user, pass}] }
@@ -824,6 +826,17 @@
               cards.push({ user: user, pass: pass });
             }
             batch = { pkg: document.getElementById("vPkg").value, cards: cards };
+            try {
+              localStorage.setItem("bdwifi_vouchers", JSON.stringify(cards.map(function (c) {
+                return {
+                  username: c.user,
+                  password: c.pass,
+                  package: PACKAGES[batch.pkg].bn,
+                  price: PACKAGES[batch.pkg].price,
+                  used: false
+                };
+              })));
+            } catch (e) {}
             render();
             toast(lang === "en"
               ? qty + " voucher cards generated"

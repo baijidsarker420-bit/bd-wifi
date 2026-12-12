@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>BD Wifi হটস্পট লগইন</title>
+    <meta name="description" content="BD Wifi হটস্পট — ভাউচার কার্ডের ইউজারনেম ও পাসওয়ার্ড দিয়ে ইন্টারনেটে যুক্ত হোন।" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #10233b;
+        --ink-soft: #49617d;
+        --card: rgba(255, 255, 255, .96);
+        --line: #d7e4f2;
+        --blue: #0b63c7;
+        --blue-deep: #084a94;
+        --teal: #0e9f8a;
+        --red: #c62828;
+        --red-bg: #fdecea;
+        --green: #1b7a43;
+        --green-bg: #e7f6ec;
+        --shadow: 0 18px 44px rgba(4, 32, 66, .35);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --ink: #eaf3fd;
+          --ink-soft: #a9c2dc;
+          --card: rgba(13, 30, 52, .96);
+          --line: #274a6e;
+          --red-bg: #3d1a1a;
+          --green-bg: #123524;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100svh; display: grid; place-items: center;
+        padding: 1.2rem 1rem 2rem;
+        font-family: "Hind Siliguri", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: var(--ink); line-height: 1.6;
+        background:
+          radial-gradient(560px 320px at 85% -60px, rgba(45, 212, 191, .45), transparent 60%),
+          radial-gradient(560px 360px at 8% 112%, rgba(56, 150, 255, .5), transparent 60%),
+          linear-gradient(150deg, #06294f 0%, #0b4a8f 55%, #0a7d74 115%);
+        background-attachment: fixed;
+      }
+      .panel {
+        width: 100%; max-width: 430px; background: var(--card);
+        border-radius: 24px; padding: 2rem 1.6rem 1.6rem;
+        box-shadow: var(--shadow); text-align: center;
+      }
+      .mark {
+        width: 74px; height: 74px; margin: 0 auto .9rem; border-radius: 22px;
+        display: grid; place-items: center; color: #fff;
+        background: linear-gradient(140deg, #0b63c7, #0e9f8a);
+        box-shadow: 0 10px 24px rgba(11, 99, 199, .4);
+      }
+      h1 { font-size: 1.55rem; line-height: 1.3; margin: 0 0 .4rem; }
+      h1 .wifi { color: var(--blue); }
+      .sub { color: var(--ink-soft); margin: 0 0 1.4rem; font-size: .98rem; }
+      form { text-align: left; }
+      label { display: block; font-weight: 700; margin: 0 0 .35rem; }
+      .field { position: relative; margin-bottom: 1rem; }
+      input {
+        width: 100%; padding: .85rem 1rem; font-size: 1.05rem; font-family: inherit;
+        border: 1.5px solid var(--line); border-radius: 14px;
+        background: transparent; color: var(--ink);
+      }
+      input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(11, 99, 199, .18); }
+      .field.has-eye input { padding-right: 3.2rem; }
+      .eye {
+        position: absolute; right: .4rem; top: 50%; transform: translateY(-50%);
+        border: 0; background: transparent; color: var(--ink-soft);
+        width: 2.6rem; height: 2.6rem; border-radius: 10px; cursor: pointer;
+        display: grid; place-items: center;
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+        width: 100%; border: 0; border-radius: 999px; cursor: pointer;
+        padding: .9rem 1.4rem; font-size: 1.08rem; font-weight: 700; font-family: inherit;
+        background: linear-gradient(135deg, #0e9f8a, #0b7a5c); color: #fff;
+        box-shadow: 0 8px 20px rgba(14, 159, 138, .35);
+        transition: transform .15s ease;
+      }
+      .btn:active { transform: scale(.98); }
+      .btn-logout { background: linear-gradient(135deg, #c62828, #8e1b1b); box-shadow: 0 8px 20px rgba(198, 40, 40, .3); }
+      .msg {
+        display: none; border-radius: 14px; padding: .8rem 1rem;
+        margin: 0 0 1rem; font-size: .96rem; text-align: left;
+      }
+      .msg.show { display: block; }
+      .msg.error { background: var(--red-bg); color: var(--red); border: 1px solid rgba(198, 40, 40, .35); }
+      .msg.hint { background: var(--green-bg); color: var(--green); border: 1px solid rgba(27, 122, 67, .35); }
+      .msg a { color: inherit; font-weight: 700; }
+      .check {
+        width: 84px; height: 84px; margin: 0 auto 1rem; border-radius: 50%;
+        display: grid; place-items: center; color: #fff;
+        background: linear-gradient(140deg, #22b573, #128c46);
+        box-shadow: 0 12px 28px rgba(18, 140, 70, .4);
+      }
+      .stats {
+        display: grid; grid-template-columns: 1fr 1fr; gap: .7rem;
+        margin: 1.2rem 0 1.4rem; text-align: center;
+      }
+      .stat {
+        border: 1.5px dashed var(--line); border-radius: 16px; padding: .8rem .5rem;
+      }
+      .stat b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+      .stat span { color: var(--ink-soft); font-size: .85rem; }
+      .who { color: var(--ink-soft); margin: 0; }
+      .who b { color: var(--ink); }
+      .small { color: var(--ink-soft); font-size: .83rem; margin: 1.3rem 0 0; }
+      .home { display: inline-block; margin-top: .8rem; color: var(--blue); font-weight: 700; text-decoration: none; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="panel">
+      <!-- LOGIN VIEW -->
+      <div id="loginView">
+        <div class="mark" aria-hidden="true">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10.5 10.5 0 0 1 13 0"/><path d="M8.6 16a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19.4" r="1.3" fill="currentColor" stroke="none"/></svg>
+        </div>
+        <h1>BD <span class="wifi">Wifi</span> হটস্পটে স্বাগতম</h1>
+        <p class="sub">ভাউচার কার্ডের ইউজারনেম ও পাসওয়ার্ড দিয়ে ইন্টারনেটে যুক্ত হোন</p>
+
+        <div class="msg error" id="errMsg" role="alert"></div>
+        <div class="msg hint" id="hintMsg">
+          এই ফোনে এখনো কোনো ভাউচার কার্ড বানানো হয়নি।
+          <a href="index.html#voucher">আগে ভাউচার কার্ড বানিয়ে নিন</a> — তারপর কার্ডের ইউজারনেম ও পাসওয়ার্ড এখানে দিন।
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+          <label for="username">ইউজারনেম (Username)</label>
+          <div class="field">
+            <input id="username" type="text" placeholder="যেমন: BDW-XXXXXX" autocapitalize="characters" spellcheck="false" required />
+          </div>
+          <label for="password">পাসওয়ার্ড (Password)</label>
+          <div class="field has-eye">
+            <input id="password" type="password" placeholder="কার্ডের পাসওয়ার্ড" autocapitalize="characters" spellcheck="false" required />
+            <button class="eye" type="button" id="eyeBtn" aria-label="পাসওয়ার্ড দেখান">
+              <svg id="eyeOpen" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg id="eyeClosed" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M3 3l18 18"/><path d="M10.6 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.6 6.9C3.9 8.8 2 12 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <button class="btn" type="submit">যুক্ত হোন (Connect)</button>
+        </form>
+      </div>
+
+      <!-- SUCCESS VIEW -->
+      <div id="successView" hidden>
+        <div class="check" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+        </div>
+        <h1>সফলভাবে যুক্ত হয়েছেন!</h1>
+        <p class="who">ইউজারনেম: <b id="okUser"></b></p>
+        <p class="who">প্যাকেজ: <b id="okPkg"></b></p>
+        <div class="stats">
+          <div class="stat"><b id="timer">০০:০০:০০</b><span>সংযোগের সময়</span></div>
+          <div class="stat"><b id="usage">০ MB</b><span>ডেটা ব্যবহার (নমুনা)</span></div>
+        </div>
+        <button class="btn btn-logout" type="button" id="logoutBtn">সংযোগ বিচ্ছিন্ন করুন (Logout)</button>
+      </div>
+
+      <p class="small">নমুনা (Demo) পেজ — আসল হটস্পটে রাউটার সেটআপের পর এই পেজটি WiFi-তে যুক্ত হলেই নিজে নিজে আসবে।</p>
+      <a class="home" href="index.html">BD Wifi হোমপেজ</a>
+    </main>
+
+    <script>
+      (function () {
+        var KEY = "bdwifi_vouchers";
+        var loginView = document.getElementById("loginView");
+        var successView = document.getElementById("successView");
+        var errMsg = document.getElementById("errMsg");
+        var hintMsg = document.getElementById("hintMsg");
+        var timerEl = document.getElementById("timer");
+        var usageEl = document.getElementById("usage");
+        var tick = null;
+        var startedAt = 0;
+        var usageMB = 0;
+
+        function bnDigits(s) {
+          var d = "০১২৩৪৫৬৭৮৯";
+          return String(s).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
+        }
+        function loadVouchers() {
+          try {
+            var raw = localStorage.getItem(KEY);
+            var list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+          } catch (e) { return []; }
+        }
+        function saveVouchers(list) {
+          try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+        }
+        function refreshHint() {
+          hintMsg.classList.toggle("show", loadVouchers().length === 0);
+        }
+        function showError(text) {
+          errMsg.textContent = text;
+          errMsg.classList.add("show");
+        }
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function updateStats() {
+          var secs = Math.floor((Date.now() - startedAt) / 1000);
+          var h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = secs % 60;
+          timerEl.textContent = bnDigits(pad(h) + ":" + pad(m) + ":" + pad(s));
+          usageMB += Math.random() * 1.8;
+          usageEl.textContent = bnDigits(usageMB.toFixed(1)) + " MB";
+        }
+
+        document.getElementById("eyeBtn").addEventListener("click", function () {
+          var pw = document.getElementById("password");
+          var open = document.getElementById("eyeOpen");
+          var closed = document.getElementById("eyeClosed");
+          var showing = pw.type === "text";
+          pw.type = showing ? "password" : "text";
+          open.hidden = !showing;
+          closed.hidden = showing;
+          this.setAttribute("aria-label", showing ? "পাসওয়ার্ড দেখান" : "পাসওয়ার্ড লুকান");
+        });
+
+        document.getElementById("loginForm").addEventListener("submit", function (e) {
+          e.preventDefault();
+          errMsg.classList.remove("show");
+          var user = document.getElementById("username").value.trim().toUpperCase();
+          var pass = document.getElementById("password").value.trim();
+          var list = loadVouchers();
+          var found = null;
+          for (var i = 0; i < list.length; i++) {
+            if (String(list[i].username || "").toUpperCase() === user && list[i].password === pass) {
+              found = list[i];
+              break;
+            }
+          }
+          if (!found) {
+            showError("ইউজারনেম বা পাসওয়ার্ড সঠিক নয়। কার্ডটি দেখে আবার চেষ্টা করুন।");
+            refreshHint();
+            return;
+          }
+          if (found.used) {
+            showError("এই কার্ডটি আগেই ব্যবহার করা হয়েছে। নতুন কার্ড কিনে আবার চেষ্টা করুন।");
+            return;
+          }
+          found.used = true;
+          saveVouchers(list);
+          document.getElementById("okUser").textContent = found.username;
+          document.getElementById("okPkg").textContent = found.package || "হটস্পট প্যাকেজ";
+          loginView.hidden = true;
+          successView.hidden = false;
+          startedAt = Date.now();
+          usageMB = 0;
+          updateStats();
+          clearInterval(tick);
+          tick = setInterval(updateStats, 1000);
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+          clearInterval(tick);
+          successView.hidden = true;
+          loginView.hidden = false;
+          document.getElementById("password").value = "";
+          refreshHint();
+        });
+
+        refreshHint();
+      })();
+    </script>
+    <script>
+      window.NUIM_LICENSE_ID = "bd-wifi";
+    </script>
+    <script src="license-check.js"></script>
+  </body>
+</html>
