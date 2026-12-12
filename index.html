@@ -288,6 +288,86 @@
         background: transparent; border: 0; color: #fff; font-size: 1.15rem;
         cursor: pointer; padding: .3rem .5rem; line-height: 1;
       }
+
+      /* ---------- hotspot voucher cards ---------- */
+      .voucher-panel {
+        background: linear-gradient(168deg, var(--surface) 0%, var(--surface-2) 130%);
+        border: 1px solid var(--line); border-top: 5px solid var(--teal);
+        border-radius: var(--radius); padding: 24px 22px; box-shadow: var(--shadow);
+      }
+      .voucher-controls {
+        display: grid; grid-template-columns: 1fr 140px; gap: 14px; align-items: end;
+      }
+      .voucher-controls label { display: block; font-weight: 700; margin: 0 0 5px; }
+      .voucher-controls select, .voucher-controls input {
+        width: 100%; padding: 11px 12px; font-size: 1rem; font-family: inherit;
+        color: var(--ink); background: var(--bg);
+        border: 1.5px solid var(--line); border-radius: 10px;
+      }
+      .voucher-controls select:focus, .voucher-controls input:focus {
+        outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue);
+      }
+      .voucher-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: 18px; }
+      .btn-teal { background: linear-gradient(135deg, #0bbdb6, #07807c); color: #fff !important; box-shadow: 0 8px 20px rgba(10,165,160,.35); }
+      .btn-outline { background: transparent; color: var(--blue-deep) !important; border: 1.5px solid var(--blue); }
+      .btn-outline:hover { background: var(--blue-soft); }
+      .voucher-empty {
+        margin-top: 20px; text-align: center; color: var(--ink-faint);
+        border: 1.5px dashed var(--line); border-radius: 14px; padding: 22px 16px;
+        background: color-mix(in srgb, var(--surface) 70%, transparent);
+      }
+      .voucher-sheet { margin-top: 20px; }
+      .voucher-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+      .vcard {
+        border: 1.5px dashed var(--blue); border-radius: 14px; padding: 14px 16px;
+        background: var(--surface); color: var(--ink); text-align: center;
+        break-inside: avoid; page-break-inside: avoid;
+      }
+      .vcard .v-brand { font-weight: 800; font-size: 1.12rem; line-height: 1.2; }
+      .vcard .v-brand .wifi { color: var(--blue); }
+      .vcard .v-pkg {
+        display: inline-block; margin: 7px 0 10px; font-weight: 700; font-size: .9rem;
+        background: var(--blue-soft); color: var(--blue-deep);
+        border: 1px solid var(--line); border-radius: 999px; padding: 2px 14px;
+      }
+      .vcard .v-row {
+        display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+        background: var(--surface-2); border-radius: 9px; padding: 6px 10px; margin-bottom: 6px;
+        font-size: .92rem;
+      }
+      .vcard .v-row span { color: var(--ink-soft); }
+      .vcard .v-row b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em; font-size: 1rem; }
+      .vcard .v-note { color: var(--ink-faint); font-size: .8rem; margin-top: 8px; }
+      .vcard .v-serial { color: var(--ink-faint); font-size: .76rem; margin-top: 3px; }
+      @media (max-width: 560px) {
+        .voucher-controls { grid-template-columns: 1fr; }
+        .voucher-actions .btn { flex: 1 1 100%; }
+      }
+      /* ---------- toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: 26px; z-index: 9995;
+        transform: translate(-50%, 90px); transition: transform .35s ease;
+        background: #0b2c4a; color: #fff; font-weight: 700; text-align: center;
+        border-radius: 999px; padding: .7rem 1.4rem; box-shadow: 0 12px 30px rgba(0,0,0,.35);
+        max-width: calc(100vw - 32px);
+      }
+      .toast.show { transform: translate(-50%, 0); }
+      /* ---------- print: voucher sheet only ---------- */
+      @media print {
+        body { background: #fff !important; }
+        body > *:not(main) { display: none !important; }
+        main > *:not(#voucher) { display: none !important; }
+        #voucher { padding: 0 !important; }
+        #voucher .title, #voucher .lead-note, #voucher .no-print { display: none !important; }
+        .voucher-panel { border: 0 !important; box-shadow: none !important; background: #fff !important; padding: 0 !important; }
+        .voucher-sheet { margin-top: 0 !important; }
+        .voucher-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .vcard { background: #fff !important; color: #000 !important; border: 1.5px dashed #333 !important; }
+        .vcard .v-brand .wifi { color: #000 !important; }
+        .vcard .v-pkg { background: #eee !important; color: #000 !important; border-color: #999 !important; }
+        .vcard .v-row { background: #f4f4f4 !important; }
+        .vcard .v-row span, .vcard .v-note, .vcard .v-serial { color: #444 !important; }
+      }
     </style>
   </head>
   <body>
@@ -331,6 +411,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.2Z"/></svg>
             <span data-en="Message on WhatsApp">WhatsApp-এ মেসেজ করুন</span>
           </a>
+          <a class="btn btn-blue" href="#voucher" data-en="Voucher cards">ভাউচার কার্ড</a>
         </div>
       </div>
 
@@ -411,6 +492,39 @@
           </div>
         </div>
         <p class="sample-note" data-en="These are sample packages — please call or WhatsApp us to know the actual price and speed available in your area.">এগুলো নমুনা প্যাকেজ — আসল মূল্য ও স্পিড জানতে কল/WhatsApp করুন।</p>
+      </section>
+
+      <!-- HOTSPOT VOUCHER CARDS -->
+      <section class="block" id="voucher">
+        <h2 class="title" data-en="Make hotspot voucher cards">হটস্পট ভাউচার কার্ড বানান</h2>
+        <p class="lead-note" data-en="Shops can generate voucher cards here — every card gets its own username and password. Print the cards and sell them; customers log in with the card to use the internet.">দোকান থেকে বিক্রির জন্য এখানে ভাউচার কার্ড বানানো যাবে — প্রতিটা কার্ডে আলাদা ইউজারনেম ও পাসওয়ার্ড থাকবে। কার্ডগুলো ছাপিয়ে বিক্রি করুন; ক্রেতা কার্ডের তথ্য দিয়ে লগইন করে ইন্টারনেট ব্যবহার করবেন।</p>
+        <div class="voucher-panel">
+          <div class="voucher-controls no-print">
+            <div>
+              <label for="vPkg" data-en="Package / duration">প্যাকেজ / মেয়াদ</label>
+              <select id="vPkg">
+                <option value="1h" data-en="1 hour — sample ৳10">১ ঘণ্টা — নমুনা ১০ টাকা</option>
+                <option value="1d" selected data-en="1 day — sample ৳30">১ দিন — নমুনা ৩০ টাকা</option>
+                <option value="7d" data-en="7 days — sample ৳150">৭ দিন — নমুনা ১৫০ টাকা</option>
+                <option value="30d" data-en="30 days — sample ৳500">৩০ দিন — নমুনা ৫০০ টাকা</option>
+              </select>
+            </div>
+            <div>
+              <label for="vQty" data-en="How many cards?">কয়টি কার্ড?</label>
+              <input id="vQty" type="number" min="1" max="100" value="12" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="voucher-actions no-print">
+            <button class="btn btn-teal" type="button" id="vGenBtn" data-en="Generate cards">কার্ড বানান</button>
+            <button class="btn btn-blue" type="button" id="vPrintBtn" data-en="Print">ছাপান (Print)</button>
+            <button class="btn btn-outline" type="button" id="vCopyBtn" data-en="Copy list">তালিকা কপি করুন</button>
+          </div>
+          <div class="voucher-empty no-print" id="vEmpty" data-en="No cards yet — choose a package and quantity, then press “Generate cards”.">এখনো কোনো কার্ড বানানো হয়নি — প্যাকেজ ও সংখ্যা বেছে “কার্ড বানান” বাটনে চাপুন।</div>
+          <div class="voucher-sheet" id="vSheet" hidden>
+            <div class="voucher-grid" id="vGrid"></div>
+          </div>
+        </div>
+        <p class="sample-note" data-en="This is a sample system — a real hotspot needs router (MikroTik) setup; the card passwords will only work once they are entered into the router.">নমুনা ব্যবস্থা — আসল হটস্পট চালু করতে রাউটার (MikroTik) সেটআপ লাগবে; কার্ডের পাসওয়ার্ডগুলো রাউটারে বসালে তবেই কাজ করবে।</p>
       </section>
 
       <!-- WHY US -->
@@ -531,6 +645,8 @@
       <div class="credit">Made by <a href="https://baijidsarker420-bit.github.io/zorvexa-bd/" target="_blank" rel="noopener">Zorvexa BD</a> · call <a href="tel:+8801609114365">01609-114365</a></div>
     </footer>
 
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
     <script>
       (function () {
         var lang = window.BDWIFI_LANG || "bn";
@@ -558,6 +674,7 @@
             : "BD Wifi — দ্রুত ও নির্ভরযোগ্য হোম ইন্টারনেট";
           langBtn.textContent = (next === "en") ? "বাংলা" : "EN";
           updateThemeBtn();
+          if (window.__bdwRenderVouchers) window.__bdwRenderVouchers();
           try { localStorage.setItem("bdwifi_lang", next); } catch (e) {}
         }
         langBtn.addEventListener("click", function () {
@@ -627,6 +744,132 @@
           setTimeout(function () { b.classList.add("show"); }, 600);
           setTimeout(hide, 5600);
           document.getElementById("welcomeClose").addEventListener("click", hide);
+        })();
+
+        // Hotspot voucher card generator
+        (function () {
+          var PACKAGES = {
+            "1h":  { bn: "১ ঘণ্টা · নমুনা ১০ টাকা",  en: "1 hour · sample ৳10" },
+            "1d":  { bn: "১ দিন · নমুনা ৩০ টাকা",   en: "1 day · sample ৳30" },
+            "7d":  { bn: "৭ দিন · নমুনা ১৫০ টাকা",  en: "7 days · sample ৳150" },
+            "30d": { bn: "৩০ দিন · নমুনা ৫০০ টাকা", en: "30 days · sample ৳500" }
+          };
+          var CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no I, L, O, 0, 1
+          var batch = null; // { pkg: "1d", cards: [{user, pass}] }
+          var grid = document.getElementById("vGrid");
+          var sheet = document.getElementById("vSheet");
+          var empty = document.getElementById("vEmpty");
+          var toastEl = document.getElementById("toast");
+          var toastTimer = null;
+
+          function toast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+          }
+          function randCode(len) {
+            var out = "";
+            var buf = null;
+            if (window.crypto && crypto.getRandomValues) {
+              buf = new Uint32Array(len);
+              crypto.getRandomValues(buf);
+            }
+            for (var i = 0; i < len; i++) {
+              var n = buf ? buf[i] : Math.floor(Math.random() * 4294967296);
+              out += CHARS.charAt(n % CHARS.length);
+            }
+            return out;
+          }
+          function bnDigits(s) {
+            if (lang === "en") return String(s);
+            var d = "০১২৩৪৫৬৭৮৯";
+            return String(s).replace(/[0-9]/g, function (c) { return d.charAt(+c); });
+          }
+          function render() {
+            if (!batch) return;
+            var pkgLabel = PACKAGES[batch.pkg][lang === "en" ? "en" : "bn"];
+            var userLabel = (lang === "en") ? "Username" : "ইউজারনেম";
+            var passLabel = (lang === "en") ? "Password" : "পাসওয়ার্ড";
+            var note = (lang === "en") ? "Log in with this card to use the internet" : "এই কার্ড দিয়ে লগইন করে ইন্টারনেট ব্যবহার করুন";
+            var serialLabel = (lang === "en") ? "Serial" : "ক্রমিক";
+            grid.innerHTML = batch.cards.map(function (c, i) {
+              return '<div class="vcard">'
+                + '<div class="v-brand">BD <span class="wifi">Wifi</span></div>'
+                + '<div class="v-pkg">' + pkgLabel + '</div>'
+                + '<div class="v-row"><span>' + userLabel + '</span><b>' + c.user + '</b></div>'
+                + '<div class="v-row"><span>' + passLabel + '</span><b>' + c.pass + '</b></div>'
+                + '<div class="v-note">' + note + '</div>'
+                + '<div class="v-serial">' + serialLabel + ': ' + bnDigits(i + 1) + '</div>'
+                + '</div>';
+            }).join("");
+            sheet.hidden = false;
+            empty.style.display = "none";
+          }
+          window.__bdwRenderVouchers = render;
+
+          document.getElementById("vGenBtn").addEventListener("click", function () {
+            var qty = parseInt(document.getElementById("vQty").value, 10);
+            if (isNaN(qty)) qty = 12;
+            qty = Math.max(1, Math.min(100, qty));
+            document.getElementById("vQty").value = qty;
+            var seen = {};
+            var cards = [];
+            while (cards.length < qty) {
+              var user = "BDW-" + randCode(6);
+              var pass = randCode(8);
+              if (seen[user] || seen[pass]) continue;
+              seen[user] = true;
+              seen[pass] = true;
+              cards.push({ user: user, pass: pass });
+            }
+            batch = { pkg: document.getElementById("vPkg").value, cards: cards };
+            render();
+            toast(lang === "en"
+              ? qty + " voucher cards generated"
+              : bnDigits(qty) + "টি ভাউচার কার্ড বানানো হয়েছে");
+          });
+
+          document.getElementById("vPrintBtn").addEventListener("click", function () {
+            if (!batch) {
+              toast(lang === "en" ? "Generate cards first" : "আগে কার্ড বানান");
+              return;
+            }
+            window.print();
+          });
+
+          document.getElementById("vCopyBtn").addEventListener("click", function () {
+            if (!batch) {
+              toast(lang === "en" ? "Generate cards first" : "আগে কার্ড বানান");
+              return;
+            }
+            var pkgLabel = PACKAGES[batch.pkg][lang === "en" ? "en" : "bn"];
+            var lines = ["BD Wifi — " + (lang === "en" ? "Hotspot voucher cards" : "হটস্পট ভাউচার কার্ড") + " (" + pkgLabel + ")"];
+            batch.cards.forEach(function (c, i) {
+              lines.push((i + 1) + ". " + (lang === "en" ? "Username" : "ইউজারনেম") + ": " + c.user
+                + " | " + (lang === "en" ? "Password" : "পাসওয়ার্ড") + ": " + c.pass);
+            });
+            var text = lines.join("\n");
+            function done() {
+              toast(lang === "en" ? "List copied" : "তালিকা কপি হয়েছে");
+            }
+            function fallback() {
+              var ta = document.createElement("textarea");
+              ta.value = text;
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand("copy"); done(); }
+              catch (e) { toast(lang === "en" ? "Copy failed" : "কপি করা যায়নি"); }
+              document.body.removeChild(ta);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, fallback);
+            } else {
+              fallback();
+            }
+          });
         })();
 
         applyLang(lang);
